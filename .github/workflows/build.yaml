@@ -158,6 +158,7 @@ jobs:
           pacman -U --noconfirm *.pkg.tar.zst
 
           curl -sLO https://github.com/rainers/cv2pdb/releases/download/v0.54/cv2pdb-0.54.zip
+          pacman -S --noconfirm unzip
           unzip cv2pdb-0.54.zip cv2pdb64.exe -d /usr/bin
       - if: matrix.sys == 'mingw32'
         name: Config Editbin
