@@ -208,6 +208,7 @@ jobs:
         run: |
           GLFW_WIN32=library/borealis/library/lib/extern/glfw/src/win32_window.c
           sed -i 's/SetWindowPos(window->win32\.handle, HWND_TOPMOST,/SetWindowPos(window->win32.handle, HWND_TOP,/g' "${GLFW_WIN32}"
+          sed -i 's/if (window->monitor || window->floating)/if (window->floating)/' "${GLFW_WIN32}"
           git -C library/borealis/library/lib/extern/glfw diff src/win32_window.c
       - name: Build
         run: |
