@@ -124,12 +124,7 @@ jobs:
         include:
           - { arch: x86_64, sys: mingw64, env: x86_64, driver: gl }
           - { arch: x86_64, sys: mingw64, env: x86_64, driver: d3d, cmake: "-DUSE_D3D11=ON" }
-          - { arch: x86, sys: mingw32, env: i686, driver: gl, cmake: "-DUSE_GL2=ON" }
-          - { arch: x86, sys: mingw32, env: i686, driver: d3d, cmake: "-DUSE_D3D11=ON" }
-          - { arch: arm64, sys: clangarm64, env: clang-aarch64, driver: d3d, cmake: "-DUSE_D3D11=ON" }
-        exclude:
-          - { arch: arm64, driver: gl }
-        arch: [ x86_64, x86, arm64 ]
+        arch: [ x86_64 ]
         driver: [ gl, d3d ]
     runs-on: ${{ contains(matrix.sys, 'arm64') && 'windows-11-arm' || 'windows-latest' }}
     defaults:
@@ -209,6 +204,11 @@ jobs:
             -DZLIB_USE_STATIC_LIBS=ON
           cmake --build build-curl
           cmake --install build-curl
+      - name: Patch GLFW fullscreen topmost
+        run: |
+          GLFW_WIN32=library/borealis/library/lib/extern/glfw/src/win32_window.c
+          sed -i 's/SetWindowPos(window->win32\.handle, HWND_TOPMOST,/SetWindowPos(window->win32.handle, HWND_TOP,/g' "${GLFW_WIN32}"
+          git -C library/borealis/library/lib/extern/glfw diff src/win32_window.c
       - name: Build
         run: |
           cmake -B build -G Ninja ${{ matrix.cmake }} \
