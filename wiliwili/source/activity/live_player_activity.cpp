@@ -85,7 +85,6 @@ void LiveActivity::setCommonData() {
     MPVCore::instance().reset();
 
     // 清空自定义着色器
-    ShaderHelper::instance().clearShader(false);
 
     this->maxSidebarDanmakuCount = ProgramConfig::instance().getIntOption(SettingItem::LIVE_SIDEBAR_DANMAKU_COUNT);
 
