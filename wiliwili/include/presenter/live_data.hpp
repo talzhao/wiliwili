@@ -41,7 +41,7 @@ public:
     // 720P
     static inline int defaultQuality = 150;
 #else
-    static inline int defaultQuality = 0;
+    static inline int defaultQuality = 10000;
 #endif
     bilibili::LiveRoomPlayInfo liveRoomPlayInfo{};
     bilibili::LiveStreamFormatCodec liveUrl{};
