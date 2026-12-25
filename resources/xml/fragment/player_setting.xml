@@ -44,17 +44,18 @@
                     paddingBottom="@style/brls/tab_frame/content_padding_top_bottom"
                     alignItems="stretch">
                 <brls:Header
-                        id="setting/video/subtitle/header"
+                        id="setting/shaders/header"
                         width="auto"
                         height="auto"
-                        title="@i18n/wiliwili/player/setting/subtitle/header"
+                        title="@i18n/wiliwili/player/setting/shader/header"
                         marginBottom="0px"/>
                 <brls:Box
-                        id="setting/video/subtitle/box"
+                        id="setting/shaders/box"
                         width="100%"
                         height="auto"
                         axis="column"
                         marginBottom="30px">
+
 
                 </brls:Box>
                 <brls:Header
@@ -129,21 +130,6 @@
                             visibility="gone"/>
                 </brls:Box>
                 <brls:Header
-                        id="setting/shaders/header"
-                        width="auto"
-                        height="auto"
-                        title="@i18n/wiliwili/player/setting/shader/header"
-                        marginBottom="0px"/>
-                <brls:Box
-                        id="setting/shaders/box"
-                        width="100%"
-                        height="auto"
-                        axis="column"
-                        marginBottom="30px">
-
-
-                </brls:Box>
-                <brls:Header
                         width="auto"
                         height="auto"
                         title="@i18n/wiliwili/player/setting/equalizer/header"
@@ -166,6 +152,20 @@
                     <brls:RadioCell
                             id="setting/equalizer/reset"
                             title="@i18n/wiliwili/player/setting/equalizer/reset"/>
+
+                </brls:Box>
+                <brls:Header
+                        id="setting/video/subtitle/header"
+                        width="auto"
+                        height="auto"
+                        title="@i18n/wiliwili/player/setting/subtitle/header"
+                        marginBottom="0px"/>
+                <brls:Box
+                        id="setting/video/subtitle/box"
+                        width="100%"
+                        height="auto"
+                        axis="column"
+                        marginBottom="30px">
 
                 </brls:Box>
             </brls:Box>
