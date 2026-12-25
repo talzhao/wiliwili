@@ -84,10 +84,14 @@ class ShaderPack {
 public:
     ShaderProfileList profiles;
     AnimeProfileList animeList;
+    int defaultIndex = -1;
 };
 
 inline void to_json(nlohmann::json& nlohmann_json_j, const ShaderPack& nlohmann_json_t) {
     NLOHMANN_JSON_EXPAND(NLOHMANN_JSON_PASTE(NLOHMANN_JSON_TO, profiles, animeList));
+    if (nlohmann_json_t.defaultIndex >= 0) {
+        nlohmann_json_j["default"] = nlohmann_json_t.defaultIndex;
+    }
 }
 
 inline void from_json(const nlohmann::json& nlohmann_json_j, ShaderPack& nlohmann_json_t) {
@@ -98,6 +102,10 @@ inline void from_json(const nlohmann::json& nlohmann_json_j, ShaderPack& nlohman
     if (nlohmann_json_j.contains("animeList")) {
         auto& animeList = nlohmann_json_j.at("animeList");
         if (animeList.is_array()) animeList.get_to(nlohmann_json_t.animeList);
+    }
+    if (nlohmann_json_j.contains("default")) {
+        auto& def = nlohmann_json_j.at("default");
+        if (def.is_number_integer()) def.get_to(nlohmann_json_t.defaultIndex);
     }
 }
 
