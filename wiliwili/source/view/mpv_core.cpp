@@ -12,6 +12,7 @@
 #include "utils/config_helper.hpp"
 #include "utils/number_helper.hpp"
 #include "utils/crash_helper.hpp"
+#include "utils/shader_helper.hpp"
 #include "view/mpv_core.hpp"
 
 #ifdef MPV_BUNDLE_DLL
@@ -532,6 +533,22 @@ void MPVCore::init() {
     brls::Application::getExitEvent()->subscribe([]() { disableDimming(false); });
 
     this->initializeVideo();
+
+    static bool defaultShaderApplied = false;
+    if (!defaultShaderApplied && currentShaderProfile.empty()) {
+        defaultShaderApplied = true;
+        auto& shaderHelper = ShaderHelper::instance();
+        auto pack = shaderHelper.getShaderPack();
+        if (pack.defaultIndex >= 0 && (size_t)pack.defaultIndex < pack.profiles.size()) {
+            auto idx = (size_t)pack.defaultIndex;
+            this->setShader(shaderHelper.getProfileNameByIndex(idx),
+                            shaderHelper.getProfileShaderByIndex(idx),
+                            shaderHelper.getByProfileSettingByIndex(idx), false);
+#ifdef BOREALIS_USE_D3D11
+            this->setHwdecCopyMode(true);
+#endif
+        }
+    }
 }
 
 #ifdef MPV_BUNDLE_DLL
