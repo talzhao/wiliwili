@@ -7,7 +7,8 @@
 #include <borealis/views/cells/cell_bool.hpp>
 #include <borealis/views/cells/cell_slider.hpp>
 #include <borealis/views/cells/cell_input.hpp>
-
+#include <fmt/format.h>
+#include "utils/cdn_helper.hpp"
 #include "utils/config_helper.hpp"
 #include "utils/shader_helper.hpp"
 #include "utils/number_helper.hpp"
@@ -27,7 +28,8 @@ using namespace brls::literals;
 PlayerSetting::PlayerSetting() {
     this->inflateFromXMLRes("xml/fragment/player_setting.xml");
     brls::Logger::debug("Fragment PlayerSetting: create");
-
+    this->setupLiveCdn();
+    
     setupCustomShaders();
     setupCommonSetting();
     setupSubtitle();
@@ -516,4 +518,32 @@ void PlayerSetting::setBangumiCustomSetting(const std::string& title, uint64_t i
             ProgramConfig::instance().addSeasonCustomSetting(seasonId, setting);
         },
         "wiliwili/player/setting/season/unit"_i18n, 4);
+}
+
+void PlayerSetting::setupLiveCdn() {
+    const auto& lines = CDNHelper::getLiveLines();
+if (lines.size() <= 1) {
+liveCdnHeader->setVisibility(brls::Visibility::GONE);
+liveCdnBox->setVisibility(brls::Visibility::GONE);
+return;
+}
+liveCdnHeader->setVisibility(brls::Visibility::VISIBLE);
+liveCdnBox->setVisibility(brls::Visibility::VISIBLE);
+size_t currentIdx = CDNHelper::getCurrentLiveLineIndex();
+for (size_t i = 0; i < lines.size(); i++) {
+        auto* cell = new brls::RadioCell();
+        cell->title->setText(fmt::format("线路 {} ({})", i + 1, CDNHelper::shortHostLabel(lines[i])));
+        if (i == currentIdx) cell->setSelected(true);
+        cell->registerClickAction([this, cell, i](...) {
+            if (i == CDNHelper::getCurrentLiveLineIndex()) return true;
+            for (auto* child : liveCdnBox->getChildren()) {
+                auto* c = dynamic_cast<brls::RadioCell*>(child);
+                if (c) c->setSelected(false);
+            }
+            cell->setSelected(true);
+            CDNHelper::selectLiveLine(i);
+            return true;
+        });
+        liveCdnBox->addView(cell);
+    }
 }
