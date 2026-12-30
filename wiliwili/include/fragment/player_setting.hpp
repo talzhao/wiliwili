@@ -35,6 +35,10 @@ public:
 
     static View* create();
 
+    void setupLiveCdn();
+
+    void setupLiveCdn();
+
     void setupCustomShaders();
 
     void setupCommonSetting();
@@ -64,6 +68,10 @@ private:
     BRLS_BIND(brls::Header, subtitleHeader, "setting/video/subtitle/header");
     BRLS_BIND(brls::BooleanCell, btnSubtitle, "setting/video/subtitle");
     BRLS_BIND(brls::Box, subtitleBox, "setting/video/subtitle/box");
+
+    // live cdn setting
+    BRLS_BIND(brls::Header, liveCdnHeader, "setting/live_cdn/header");
+    BRLS_BIND(brls::Box, liveCdnBox, "setting/live_cdn/box");
 
     // shader setting
     BRLS_BIND(brls::Header, shaderHeader, "setting/shaders/header");
