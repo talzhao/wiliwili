@@ -37,8 +37,6 @@ public:
 
     void setupLiveCdn();
 
-    void setupLiveCdn();
-
     void setupCustomShaders();
 
     void setupCommonSetting();
