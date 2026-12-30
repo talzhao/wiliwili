@@ -617,6 +617,7 @@ void VideoView::requestSeeking(int seek, int delay) {
 }
 
 VideoView::~VideoView() {
+    *alive = false;
     brls::Logger::debug("trying delete VideoView...");
     this->unRegisterMpvEvent();
     APP_E->unsubscribe(customEventSubscribeID);
@@ -1543,8 +1544,11 @@ void VideoView::buttonProcessing() {
 void VideoView::registerMpvEvent() {
     if (registerMPVEvent) {
         brls::Logger::error("VideoView already register MPV Event");
+        return;
     }
-    eventSubscribeID = mpvCore->getEvent()->subscribe([this](MpvEventEnum event) {
+        auto aliveFlag = this->alive;
+    eventSubscribeID = mpvCore->getEvent()->subscribe([this, aliveFlag](MpvEventEnum event) {
+        if (!*aliveFlag) return;
         // brls::Logger::info("mpv event => : {}", event);
         switch (event) {
             case MpvEventEnum::MPV_IDLE:
