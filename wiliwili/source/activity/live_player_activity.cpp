@@ -384,6 +384,16 @@ void LiveActivity::onLiveData(const bilibili::LiveRoomPlayInfo &result)
             brls::Logger::debug("Live stream backup url: {}", liveUrls[i]);
             this->video->setBackupUrl(liveUrls[i]);
         }
+        CDNHelper::setLiveLines(liveUrls, 0, [this, liveUrls, state = this->threadState](size_t idx) {
+            if (!state->isActive.load(std::memory_order_acquire) || !this->video) return;
+            if (idx >= liveUrls.size()) return;
+            brls::Logger::debug("Switch live stream url to [{}]: {}", idx, liveUrls[idx]);
+            this->video->setUrl(liveUrls[idx]);
+            for (size_t i = 0; i < liveUrls.size(); i++) {
+                if (i != idx) this->video->setBackupUrl(liveUrls[i]);
+            }
+            this->video->showHint(fmt::format("已切换线路 {}: {}", idx + 1, CDNHelper::shortHostLabel(liveUrls[idx])));
+        });
         return;
     }
 
@@ -850,6 +860,7 @@ void LiveActivity::checkPinnedSuperChatExpiry() {
 
 LiveActivity::~LiveActivity() {
     brls::Logger::debug("LiveActivity: delete");
+    CDNHelper::clearLiveLines();
     
     // 恢复底部固定进度条的设置
     VideoView::BOTTOM_BAR = ProgramConfig::instance().getBoolOption(SettingItem::PLAYER_BOTTOM_BAR);
