@@ -308,25 +308,90 @@ std::string stripSmtcdns(const std::string& url) {
     return url.substr(0, hostStart) + rest;
 }
 
+static bool isBareIpHost(const std::string& host) {
+    if (host.empty()) return false;
+    for (char c : host) {
+        if (!std::isdigit(static_cast<unsigned char>(c)) && c != '.') return false;
+    }
+    return true;
+}
+
 std::vector<std::string> rankLive(const std::vector<std::string>& urls) {
     Mode mode = getMode();
     if (mode == Mode::OFF) return urls;
 
-    std::vector<std::string> clean, rest;
+    std::vector<std::string> commercial, bcache, rest;
     for (const auto& raw : urls) {
         std::string url = stripSmtcdns(raw);
         ParsedUrl u     = parseUrl(url);
-        bool ok         = u.valid && !isP2PHost(u.host) &&
-                          (endsWith(u.host, ".bilivideo.com") || endsWith(u.host, ".bilivideo.net") ||
-                           endsWith(u.host, ".akamaized.net"));
-        (ok ? clean : rest).emplace_back(url);
+        bool isP2P      = !u.valid || isP2PHost(u.host) || isBareIpHost(u.host) ||
+                          url.find("os=mcdn") != std::string::npos;
+        bool isAllowed  = u.valid && (endsWith(u.host, ".bilivideo.com") ||
+                          endsWith(u.host, ".bilivideo.net") ||
+                          endsWith(u.host, ".akamaized.net"));
+        if (!isP2P && isAllowed) {
+            if (u.host.find("gotcha") != std::string::npos &&
+                u.host.find("gotcha01") == std::string::npos) {
+                commercial.emplace_back(url);
+            } else {
+                bcache.emplace_back(url);
+            }
+        } else {
+            rest.emplace_back(url);
+        }
     }
+
+    std::vector<std::string> clean = std::move(commercial);
+    clean.insert(clean.end(), bcache.begin(), bcache.end());
 
     if (mode == Mode::MIRROR_ONLY) {
         return clean.empty() ? urls : clean;
     }
     clean.insert(clean.end(), rest.begin(), rest.end());
     return clean.empty() ? urls : clean;
+}
+
+std::string shortHostLabel(const std::string& url) {
+    ParsedUrl u = parseUrl(url);
+    std::string h = u.valid ? u.host : "";
+    if (endsWith(h, ".bilivideo.com")) h.resize(h.size() - 14);
+    else if (endsWith(h, ".bilivideo.net")) h.resize(h.size() - 14);
+    if (h.rfind("d1--", 0) == 0 || h.rfind("c1--", 0) == 0 || h.rfind("d0--", 0) == 0) {
+        h = h.substr(4);
+    }
+    return h.empty() ? "默认" : h;
+}
+
+namespace {
+std::vector<std::string> gLiveLines;
+size_t gCurrentLiveLineIndex = 0;
+std::function<void(size_t)> gOnSelectLiveLine;
+}  // namespace
+
+void setLiveLines(const std::vector<std::string>& urls, size_t currentIndex, std::function<void(size_t)> onSelect) {
+    gLiveLines            = urls;
+    gCurrentLiveLineIndex = currentIndex < urls.size() ? currentIndex : 0;
+    gOnSelectLiveLine     = std::move(onSelect);
+}
+
+void clearLiveLines() {
+    gLiveLines.clear();
+    gCurrentLiveLineIndex = 0;
+    gOnSelectLiveLine     = nullptr;
+}
+
+const std::vector<std::string>& getLiveLines() {
+    return gLiveLines;
+}
+
+size_t getCurrentLiveLineIndex() {
+    return gCurrentLiveLineIndex;
+}
+
+void selectLiveLine(size_t index) {
+    if (index >= gLiveLines.size()) return;
+    gCurrentLiveLineIndex = index;
+    if (gOnSelectLiveLine) gOnSelectLiveLine(index);
 }
 
 };  // namespace CDNHelper
