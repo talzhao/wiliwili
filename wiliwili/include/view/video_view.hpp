@@ -3,6 +3,7 @@
 //
 
 #pragma once
+#include <memory>
 
 #include <borealis/core/bind.hpp>
 #include <borealis/core/box.hpp>
@@ -277,6 +278,7 @@ public:
 private:
     bool allowFullscreen  = true;
     bool registerMPVEvent = false;
+    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
     bool enableDanmaku    = true;
     // 和前面的 EXIT_FULLSCREEN_ON_END 共同控制，closeOnEndOfFile用来控制单个VideoView行为
     bool closeOnEndOfFile = true;
