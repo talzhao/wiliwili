@@ -4,6 +4,7 @@
 //
 
 #pragma once
+#include <functional>
 
 #include <string>
 #include <vector>
@@ -45,5 +46,11 @@ std::vector<std::string> optimize(const std::string& baseUrl, const std::vector<
 std::string stripSmtcdns(const std::string& url);
 
 std::vector<std::string> rankLive(const std::vector<std::string>& urls);
+std::string shortHostLabel(const std::string& url);
+void setLiveLines(const std::vector<std::string>& urls, size_t currentIndex, std::function<void(size_t)> onSelect);
+void clearLiveLines();
+const std::vector<std::string>& getLiveLines();
+size_t getCurrentLiveLineIndex();
+void selectLiveLine(size_t index);
 
 };  // namespace CDNHelper
