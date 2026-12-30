@@ -44,7 +44,21 @@
                     paddingBottom="@style/brls/tab_frame/content_padding_top_bottom"
                     alignItems="stretch">
                 <brls:Header
-                        id="setting/shaders/header"
+                id="setting/live_cdn/header"
+                width="auto"
+                height="auto"
+                title="直播线路"
+                marginBottom="0px"
+                visibility="gone"/>
+            <brls:Box
+                id="setting/live_cdn/box"
+                width="auto"
+                height="auto"
+                axis="column"
+                marginBottom="16px"
+                visibility="gone"/>
+            <brls:Header
+                id="setting/shaders/header"
                         width="auto"
                         height="auto"
                         title="@i18n/wiliwili/player/setting/shader/header"
